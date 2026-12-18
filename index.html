@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>CHIRAG AI</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--cyan:#42e8ff;--muted:#91a9bc;--line:#1c3850}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 5%,#12334c 0,#07111f 48%);color:#eafaff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:22px 16px 30px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:800;letter-spacing:3px;color:var(--cyan);font-size:20px}.status{font-size:12px;color:#9deebd;border:1px solid #245b50;border-radius:20px;padding:6px 10px}
+.hero{text-align:center;padding:34px 0 20px}.orb{width:164px;height:164px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:radial-gradient(circle,#174a63 0,#0b263c 48%,#07111f 72%);border:1px solid #2a829a;box-shadow:0 0 30px #16c9e755,inset 0 0 28px #1bd8ff33;position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:-10px;border:1px solid #42e8ff55;border-radius:50%;animation:pulse 3s infinite}.orb:after{inset:-20px;animation-delay:1.5s}.orb span{font-size:48px;color:var(--cyan);text-shadow:0 0 24px #42e8ff}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.25}}h1{font-size:27px;margin:8px 0} .sub{color:var(--muted);font-size:14px}
+#chat{flex:1;min-height:170px;max-height:42vh;overflow:auto;padding:12px 2px;display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.5;font-size:14px;white-space:pre-wrap}.bot{align-self:flex-start;background:#10253a;border:1px solid var(--line)}.user{align-self:flex-end;background:#0b5368;border:1px solid #168ca3}
+.controls{background:#0b1929;border:1px solid var(--line);border-radius:20px;padding:14px}.microw{display:flex;justify-content:center;margin:2px 0 14px}.mic{width:70px;height:70px;border-radius:50%;border:1px solid #52eaff;background:linear-gradient(145deg,#123d56,#071b2c);color:var(--cyan);font-size:27px;box-shadow:0 0 25px #20dfff44;cursor:pointer}.mic.listening{background:#7b263b;box-shadow:0 0 25px #ff456c88;color:white}
+.inputrow{display:flex;gap:8px}.inputrow input{min-width:0;flex:1;background:#07111f;color:white;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;outline:none}.inputrow button,.small{background:#123c52;color:#bff8ff;border:1px solid #23677b;border-radius:12px;padding:0 15px;font-weight:650;cursor:pointer}.actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}.small{padding:8px 12px;font-size:12px}.hint{text-align:center;color:var(--muted);font-size:11px;margin:12px 4px 0}.foot{text-align:center;color:#58758a;font-size:11px;padding-top:14px}
+</style>
+</head>
+<body><main>
+<header><div class="brand">✦ CHIRAG AI</div><div class="status" id="status">● ONLINE</div></header>
+<section class="hero"><div class="orb"><span>✧</span></div><h1>नमस्ते! मैं CHIRAG AI हूँ</h1><div class="sub">आपका Personal Voice Assistant</div></section>
+<section id="chat" aria-live="polite"><div class="msg bot">नमस्ते! 😊 मुझसे हिंदी या English में बात कीजिए। नीचे माइक दबाकर बोलें या मैसेज लिखें।</div></section>
+<section class="controls"><div class="microw"><button class="mic" id="mic" aria-label="बोलने के लिए दबाएँ">🎙️</button></div><div class="inputrow"><input id="entry" placeholder="अपना मैसेज लिखें..." autocomplete="off"><button id="send">भेजें</button></div><div class="actions"><button class="small" id="voice">🔊 आवाज़: चालू</button><button class="small" id="clear">चैट साफ़ करें</button></div><div class="hint" id="hint">बोलने के लिए माइक दबाएँ</div></section>
+<div class="foot">CHIRAG AI • शुरुआती वेब संस्करण</div>
+</main>
+<script>
+const chat=document.getElementById('chat'),entry=document.getElementById('entry'),mic=document.getElementById('mic'),hint=document.getElementById('hint'),statusEl=document.getElementById('status');
+let voiceOn=true,recognition=null;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!voiceOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=1;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang.toLowerCase().startsWith('hi'))||null;speechSynthesis.speak(u)}
+function reply(q){const s=q.toLowerCase();let a;
+if(/^(hi|hello|हाय|नमस्ते|नमस्कार)/.test(s))a='नमस्ते! 😊 मैं CHIRAG AI हूँ। बताइए, आज मैं आपकी क्या मदद करूँ?';
+else if(s.includes('तुम कौन')||s.includes('who are you'))a='मैं CHIRAG AI हूँ, आपका शुरुआती Personal Voice Assistant। मैं बातचीत, सीखने, योजना बनाने और सामान्य सवालों में मदद कर सकता हूँ।';
+else if(s.includes('समय')||s.includes('time'))a='अभी आपके डिवाइस का समय '+new Date().toLocaleTimeString('hi-IN',{hour:'2-digit',minute:'2-digit'})+' है।';
+else if(s.includes('तारीख')||s.includes('date'))a='आज की तारीख '+new Date().toLocaleDateString('hi-IN',{dateStyle:'long'})+' है।';
+else if(s.includes('मदद')||s.includes('help'))a='मैं अभी बेसिक बातचीत, तारीख/समय और कुछ सामान्य जवाब दे सकता हूँ। असली AI जवाबों के लिए सुरक्षित सर्वर पर AI API जोड़ना होगा।';
+else if(s.includes('धन्यवाद')||s.includes('thank'))a='आपका स्वागत है! 😊 मैं मदद के लिए यहीं हूँ।';
+else if(s.includes('कैसे हो'))a='मैं बढ़िया हूँ! 😊 आप कैसे हैं?';
+else a='आपने कहा: “'+q+'”। अभी मेरा Demo Mode चालू है। समझदारी से किसी भी नए सवाल का जवाब देने के लिए मुझे सुरक्षित AI सेवा से जोड़ना होगा।';
+add(a,'bot');speak(a)}
+function send(){const q=entry.value.trim();if(!q)return;add(q,'user');entry.value='';reply(q)}
+document.getElementById('send').onclick=send;entry.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.getElementById('voice').onclick=()=>{voiceOn=!voiceOn;document.getElementById('voice').textContent=voiceOn?'🔊 आवाज़: चालू':'🔇 आवाज़: बंद';if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel()};
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';add('चैट साफ़ हो गई। बताइए, क्या मदद चाहिए?','bot')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){recognition=new SR();recognition.lang='hi-IN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{mic.classList.add('listening');statusEl.textContent='● सुन रहा हूँ';hint.textContent='बोलिए, मैं सुन रहा हूँ...'};recognition.onresult=e=>{entry.value=e.results[0][0].transcript;send()};recognition.onerror=e=>{hint.textContent=e.error==='not-allowed'?'माइक की अनुमति दें।':'आवाज़ नहीं समझ आई। फिर कोशिश करें।'};recognition.onend=()=>{mic.classList.remove('listening');statusEl.textContent='● ONLINE';if(hint.textContent==='बोलिए, मैं सुन रहा हूँ...')hint.textContent='बोलने के लिए माइक दबाएँ'}}else{mic.disabled=true;hint.textContent='इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है। Chrome में खोलें।'}
+mic.onclick=()=>{if(!recognition)return;try{recognition.start()}catch(e){hint.textContent='कृपया एक पल रुककर फिर दबाएँ।'}};
+</script></body></html>
